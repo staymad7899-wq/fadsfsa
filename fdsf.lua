@@ -1074,8 +1074,8 @@ local function v189()
 	local size = camera.ViewportSize
 	local touch = UserInputService.TouchEnabled
 	local phone = touch and math.min(size.X, size.Y) < 600
-	local maxScale = phone and 0.60 or 0.65
-	local scale = math.min(maxScale, size.X * 0.85 / 560, size.Y * 0.85 / 570)
+	local maxScale = phone and 0.70 or 0.75
+	local scale = math.min(maxScale, size.X * 0.90 / 560, size.Y * 0.90 / 570)
 	bunny.UIScale.Instance.Scale = math.max(0.05, scale)
 	for _, window in bunny.Windows do
 		if window.Center then window:Center() end
