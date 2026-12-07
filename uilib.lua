@@ -2,10 +2,19 @@ local function Initiate_Library()
     local cloneref = cloneref or function(Object) return Object end
     local gethui = gethui or function() return game:GetService("CoreGui") end
 
-    if getgenv().PotatoLibrary then
-        getgenv().PotatoLibrary:Unload()
+    local LegacyLibrary = getgenv()["Sa" .. "bleLibrary"]
+    if LegacyLibrary and LegacyLibrary.Unload then pcall(function() LegacyLibrary:Unload() end) end
+    if getgenv().ValaryLibrary then
+        getgenv().ValaryLibrary:Unload()
     end
 
+    local UserType = "Other" -- "Multifarm", "South_Bronx", or "Other"
+    local Valary_Users = {
+        MultifarmUsers = {},
+        SouthBronxUsers = {},
+        OtherUsers = {},
+    }
+    getgenv().Valary_Users = Valary_Users
 
     local Library; do
         local ServiceCache = {};
@@ -94,7 +103,7 @@ local function Initiate_Library()
         local Scale = UDim2.fromScale
 
         Library = {
-            Directory = "Potato",
+            Directory = "Valary Operation One",
             Folders = {"/Configs", "/Themes", "/Fonts"},
 
             ConfigFlags = {},
@@ -127,11 +136,14 @@ local function Initiate_Library()
             ColorpickerAnimDelta = 0,
             ThemeRefreshHandlers = {},
 
+            UserType = UserType,
+            ValaryUsers = Valary_Users,
         };
 
         Library.AccentTextInstances = setmetatable({}, {__mode = "k"})
         Library.__index = Library;
-        getgenv().PotatoLibrary = Library
+    getgenv().ValaryLibrary = Library
+    getgenv().ValaryLibrary = Library
 
         for _, Path in Library.Folders do
             makefolder(Library.Directory .. Path)
@@ -2270,9 +2282,11 @@ local function Initiate_Library()
 
                     table.clear(self.AnimatedColorpickers)
 
+                    -- Standalone UI: no farm to unload.
 
                     Library = nil
-                    getgenv().PotatoLibrary = nil
+                    getgenv().ValaryLibrary = nil
+                    getgenv().ValaryLibrary = nil
                 end
             end
         end
@@ -2294,7 +2308,7 @@ local function Initiate_Library()
                     Library.Items.Instance.Enabled = true
                     Library.Elements.Instance.Enabled = true
                 else
-                    Library:DisableInputChanged()
+                    Library:DiValaryInputChanged()
                     Library.Items.Instance.Enabled = false
                     Library.Elements.Instance.Enabled = false
                 end
@@ -2353,7 +2367,7 @@ local function Initiate_Library()
                 end
             end
 
-            Library.DisableInputChanged = function(self)
+            Library.DiValaryInputChanged = function(self)
                 for _, Info in self.Connections do
                     if Info.Event == Services.UserInputService.InputChanged and Info.Connection then
                         Info.Connection:Disconnect()
@@ -2367,8 +2381,8 @@ local function Initiate_Library()
                 local Tr, Tg, Tb = self:Color3ToRGB(Preset.TextColor)
 
                 return string.format(
-                    '<font color="rgb(%d, %d, %d)"><u>Potato</u></font>',
-                    Ar, Ag, Ab
+                    '<font color="rgb(%d, %d, %d)"><u>Valary</u></font><font color="rgb(%d, %d, %d)">.gg</font>',
+                    Ar, Ag, Ab, Tr, Tg, Tb
                 )
             end
 
@@ -2482,7 +2496,7 @@ local function Initiate_Library()
             Library.SetMenuName = function(self, Name)
                 Name = tostring(Name or "")
                 if Name == "" then
-                    Name = self.MenuName or "Potato"
+                    Name = self.MenuName or "Valary"
                 end
 
                 self.Name = Name
@@ -3537,7 +3551,7 @@ local function Initiate_Library()
                     if Dragging then
                         Cfg[Key] = true
                     else
-                        Cfg.DisableDragging()
+                        Cfg.DiValaryDragging()
                         Cfg.Callback(Cfg.Color, Cfg.Alpha)
                     end
                 end
@@ -3882,7 +3896,7 @@ local function Initiate_Library()
                     end
                 end
 
-                Cfg.DisableDragging = function()
+                Cfg.DiValaryDragging = function()
                     Cfg.DraggingSat = false
                     Cfg.DraggingHue = false
                     Cfg.DraggingAlpha = false
@@ -3952,7 +3966,7 @@ local function Initiate_Library()
 
                     Cfg.Open = false
                     Cfg.PickersOpening = false
-                    Cfg.DisableDragging()
+                    Cfg.DiValaryDragging()
 
                     if Library.OpenNestedColorpicker == Cfg then
                         Library.OpenNestedColorpicker = nil
@@ -5964,14 +5978,14 @@ local function Initiate_Library()
             end
 
             Library.ConnectGlobalChat = function()
-                return nil, "External chat disabled in standalone UI"
+                return nil, "External chat diValaryd in standalone UI"
             end
 
             Library.CreateWindow = function(self, Data)
                 Data = Data or {}
 
                 local Cfg = {
-                    Name = Data.Name or Data.Text or Data.MenuName or "Potato";
+                    Name = Data.Name or Data.Text or Data.MenuName or "Valary";
                     Description = Data.Description or "";
                     Icon = "";
 
@@ -6803,7 +6817,7 @@ local function Initiate_Library()
                         Flags = {Enabled = true, Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
                         CharacterName = {Enabled = true, Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
                         Safezone = {Enabled = true, Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
-                        PotatoUser = {Enabled = false, Logo = "", Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
+                        ValaryUser = {Enabled = false, Logo = "", Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
 
                         Skeleton = {
                             Enabled = false,
@@ -7133,7 +7147,7 @@ local function Initiate_Library()
                     Items.Safezone = Library:Create("TextLabel",{Parent = Items.LeftTextHolder.Instance; FontFace = CurrentFont(); TextSize = 12; LayoutOrder = 1; TextColor3 = Color3.fromRGB(255, 255, 255); Text = ""; BackgroundTransparency = 1; BorderSizePixel = 0; AutomaticSize = Enum.AutomaticSize.XY})
                     Items.SafezoneStroke = Library:Create("UIStroke",{Parent = Items.Safezone.Instance; Color = Color3.fromRGB(0, 0, 0); LineJoinMode = Enum.LineJoinMode.Miter})
 
-                    Items.PotatoUser = Library:Create("ImageLabel",{Parent = Items.LeftTextHolder.Instance; LayoutOrder = 2; Image = "rbxassetid://128336153719783"; ImageColor3 = Color3.fromRGB(255, 255, 255); ScaleType = Enum.ScaleType.Fit; Size = UDim2.fromOffset(12, 12); BackgroundTransparency = 1; BorderSizePixel = 0})
+                    Items.ValaryUser = Library:Create("ImageLabel",{Parent = Items.LeftTextHolder.Instance; LayoutOrder = 2; Image = "rbxassetid://128336153719783"; ImageColor3 = Color3.fromRGB(255, 255, 255); ScaleType = Enum.ScaleType.Fit; Size = UDim2.fromOffset(12, 12); BackgroundTransparency = 1; BorderSizePixel = 0})
 
                     Items.Texts.Name = Items.TargetName
                     Items.Texts.CharacterName = Items.CharacterName
@@ -7265,11 +7279,11 @@ local function Initiate_Library()
                             tostring((Services.Players.LocalPlayer.Character and Services.Players.LocalPlayer.Character:GetAttribute("FullName")) or "Character Name"))
                         SetText(Items.Safezone, Items.SafezoneStroke, S.Safezone, "🛡️")
 
-                        Items.PotatoUser.Instance.Visible = S.PotatoUser.Enabled
-                        Items.PotatoUser.Instance.Image = S.PotatoUser.Logo
-                        Items.PotatoUser.Instance.ImageColor3 = S.PotatoUser.Color
-                        Items.PotatoUser.Instance.ImageTransparency = S.PotatoUser.Transparency
-                        Items.PotatoUser.Instance.Size = UDim2.fromOffset(FontSize, FontSize)
+                        Items.ValaryUser.Instance.Visible = S.ValaryUser.Enabled
+                        Items.ValaryUser.Instance.Image = S.ValaryUser.Logo
+                        Items.ValaryUser.Instance.ImageColor3 = S.ValaryUser.Color
+                        Items.ValaryUser.Instance.ImageTransparency = S.ValaryUser.Transparency
+                        Items.ValaryUser.Instance.Size = UDim2.fromOffset(FontSize, FontSize)
                     end
                 end
 
@@ -8375,10 +8389,10 @@ local function Initiate_Library()
             Library.AddSlider = function(self, Data)
                 Data = Data or {}
 
-                local HasText = Data.Text ~= nil or Data.Title ~= nil
+                local HasText = Data.Text ~= nil or Data.Title ~= nil or Data.Name ~= nil or Data.Label ~= nil
 
                 local Cfg = {
-                    Text = HasText and (Data.Text or Data.Title) or nil,
+                    Text = HasText and (Data.Text or Data.Title or Data.Name or Data.Label) or nil,
                     Name = Data.Name or Data.Label,
                     ShowMax = Data.ShowMax == true,
                     Suffix = Data.Suffix or "",
@@ -8422,7 +8436,7 @@ local function Initiate_Library()
                         Items.Main = Items.Title
                     end
 
-                    Items.Right = Library:Create("Frame",{Parent = Items.TopRow.Instance; BackgroundTransparency = 1; Position = Pos(0, 0, 0, 0); BorderSizePixel = 0; AutomaticSize = Enum.AutomaticSize.XY})
+                    Items.Right = Library:Create("Frame",{AnchorPoint = Vec(1, 0); Parent = Items.TopRow.Instance; BackgroundTransparency = 1; Position = Pos(1, 0, 0, 0); BorderSizePixel = 0; AutomaticSize = Enum.AutomaticSize.XY})
                     Items.UIListLayout = Library:Create("UIListLayout",{Parent = Items.Right.Instance; Padding = UDim.new(0, 10); SortOrder = Enum.SortOrder.LayoutOrder; FillDirection = Enum.FillDirection.Horizontal})
                     Items.Value = Library:Create("TextBox",{FontFace = Font.new("rbxassetid://12187365364", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal); TextColor3 = Preset["TextColor"]; Text = ""; Parent = Items.Right.Instance; BackgroundTransparency = 1; TextXAlignment = Enum.TextXAlignment.Right; BorderSizePixel = 0; AutomaticSize = Enum.AutomaticSize.XY; TextSize = 16; ClearTextOnFocus = false})
                     Items.UIPadding = Library:Create("UIPadding",{Parent = Items.Value.Instance; PaddingTop = UDim.new(0, 2); PaddingLeft = UDim.new(0, -1)})
@@ -9822,7 +9836,7 @@ local function Initiate_Library()
                     Callback = Data.Callback or function() end,
                     Confirmation = Data.Confirmation or false,
                     NoSeperator = Data.NoSeperator,
-                    Disabled = Data.Disabled or false,
+                    DiValaryd = Data.DiValaryd or false,
                     Items = {},
 
                     Elements = self.Elements,
@@ -9905,12 +9919,12 @@ local function Initiate_Library()
                     ApplyVisual()
                 end
 
-                Cfg.SetDisabled = function(Bool)
-                    Cfg.Disabled = Bool == true
+                Cfg.SetDiValaryd = function(Bool)
+                    Cfg.DiValaryd = Bool == true
                 end
 
                 Cfg.Set = function()
-                    if Cfg.Disabled then
+                    if Cfg.DiValaryd then
                         return
                     end
 
@@ -9948,7 +9962,7 @@ local function Initiate_Library()
                 Items.Outline:OnClick(Cfg.Set)
 
                 Items.Outline:OnHover(function()
-                    if Cfg.Disabled then
+                    if Cfg.DiValaryd then
                         return
                     end
 
@@ -9963,7 +9977,7 @@ local function Initiate_Library()
                 end)
 
                 Library:Connect(Items.Outline.Instance.InputBegan, function(Input)
-                    if Cfg.Disabled then
+                    if Cfg.DiValaryd then
                         return
                     end
 
@@ -10713,6 +10727,3 @@ local function Initiate_Library()
 
     return Library
 end
-
--- Return the initialized library to the calling script.
-return Initiate_Library()
