@@ -10727,3 +10727,5 @@ local function Initiate_Library()
 
     return Library
 end
+
+return Initiate_Library()
