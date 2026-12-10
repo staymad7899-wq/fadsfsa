@@ -4,17 +4,18 @@ local function Initiate_Library()
 
     local LegacyLibrary = getgenv()["Sa" .. "bleLibrary"]
     if LegacyLibrary and LegacyLibrary.Unload then pcall(function() LegacyLibrary:Unload() end) end
-    if getgenv().ValaryLibrary then
-        getgenv().ValaryLibrary:Unload()
+    local PreviousLibrary = getgenv().CosmosLibrary
+    if PreviousLibrary and PreviousLibrary.Unload then
+        PreviousLibrary:Unload()
     end
 
     local UserType = "Other" -- "Multifarm", "South_Bronx", or "Other"
-    local Valary_Users = {
+    local Cosmos_Users = {
         MultifarmUsers = {},
         SouthBronxUsers = {},
         OtherUsers = {},
     }
-    getgenv().Valary_Users = Valary_Users
+    getgenv().Cosmos_Users = Cosmos_Users
 
     local Library; do
         local ServiceCache = {};
@@ -103,7 +104,7 @@ local function Initiate_Library()
         local Scale = UDim2.fromScale
 
         Library = {
-            Directory = "Valary Operation One",
+            Directory = "Cosmos",
             Folders = {"/Configs", "/Themes", "/Fonts"},
 
             ConfigFlags = {},
@@ -137,13 +138,12 @@ local function Initiate_Library()
             ThemeRefreshHandlers = {},
 
             UserType = UserType,
-            ValaryUsers = Valary_Users,
+            CosmosUsers = Cosmos_Users,
         };
 
         Library.AccentTextInstances = setmetatable({}, {__mode = "k"})
         Library.__index = Library;
-    getgenv().ValaryLibrary = Library
-    getgenv().ValaryLibrary = Library
+    getgenv().CosmosLibrary = Library
 
         for _, Path in Library.Folders do
             makefolder(Library.Directory .. Path)
@@ -205,13 +205,13 @@ local function Initiate_Library()
         local Themes = {
             Preset = {
                 ["Outline"] = Color3.fromRGB(0, 0, 0),
-                ["SectionBackground"] = Color3.fromRGB(12, 12, 12),
-                ["OtherBackgrounds"] = Color3.fromRGB(5, 5, 5),
-                ["Inline"] = Color3.fromRGB(36, 36, 36),
-                ["HighContrast"] = Color3.fromRGB(24, 24, 24),
-                ["LowContrast"] = Color3.fromRGB(14, 14, 14),
-                ["Unselected"] = Color3.fromRGB(150, 150, 150),
-                ["Accent"] = Color3.fromRGB(230, 30, 40),
+                ["SectionBackground"] = Color3.fromRGB(16, 12, 22),
+                ["OtherBackgrounds"] = Color3.fromRGB(10, 7, 15),
+                ["Inline"] = Color3.fromRGB(48, 33, 59),
+                ["HighContrast"] = Color3.fromRGB(32, 23, 43),
+                ["LowContrast"] = Color3.fromRGB(22, 15, 30),
+                ["Unselected"] = Color3.fromRGB(170, 155, 183),
+                ["Accent"] = Color3.fromRGB(206, 112, 245),
                 ["TextColor"] = Color3.fromRGB(240, 240, 240),
             },
             Utility = {},
@@ -2246,7 +2246,8 @@ local function Initiate_Library()
                 end
 
                 Library.Unload = function(self)
-                    repeat task.wait() until #self.Notifications == 0
+                    if self.Unloaded then return end
+                    self.Unloaded = true
 
                     if self.GlobalChatClient and self.GlobalChatClient.Stop then
                         self.GlobalChatClient:Stop()
@@ -2284,9 +2285,9 @@ local function Initiate_Library()
 
                     -- Standalone UI: no farm to unload.
 
-                    Library = nil
-                    getgenv().ValaryLibrary = nil
-                    getgenv().ValaryLibrary = nil
+                    if getgenv().CosmosLibrary == self then
+                        getgenv().CosmosLibrary = nil
+                    end
                 end
             end
         end
@@ -2308,7 +2309,7 @@ local function Initiate_Library()
                     Library.Items.Instance.Enabled = true
                     Library.Elements.Instance.Enabled = true
                 else
-                    Library:DiValaryInputChanged()
+                    Library:DisableInputChanged()
                     Library.Items.Instance.Enabled = false
                     Library.Elements.Instance.Enabled = false
                 end
@@ -2367,7 +2368,7 @@ local function Initiate_Library()
                 end
             end
 
-            Library.DiValaryInputChanged = function(self)
+            Library.DisableInputChanged = function(self)
                 for _, Info in self.Connections do
                     if Info.Event == Services.UserInputService.InputChanged and Info.Connection then
                         Info.Connection:Disconnect()
@@ -2381,7 +2382,7 @@ local function Initiate_Library()
                 local Tr, Tg, Tb = self:Color3ToRGB(Preset.TextColor)
 
                 return string.format(
-                    '<font color="rgb(%d, %d, %d)"><u>Valary</u></font><font color="rgb(%d, %d, %d)">.gg</font>',
+                    '<font color="rgb(%d, %d, %d)"><u>Cosmos</u></font><font color="rgb(%d, %d, %d)"></font>',
                     Ar, Ag, Ab, Tr, Tg, Tb
                 )
             end
@@ -2496,7 +2497,7 @@ local function Initiate_Library()
             Library.SetMenuName = function(self, Name)
                 Name = tostring(Name or "")
                 if Name == "" then
-                    Name = self.MenuName or "Valary"
+                    Name = self.MenuName or "Cosmos"
                 end
 
                 self.Name = Name
@@ -3126,6 +3127,9 @@ local function Initiate_Library()
             end
 
             Library.RefreshList = function(self, Options)
+                if not Library or Library.Unloaded then return end
+                local Holder = self.Items and self.Items.OptionsHolder
+                if not Holder or not Holder.Instance or not Holder.Instance.Parent then return end
                 local Normalized = {}
 
                 for _, Option in Options do
@@ -3264,6 +3268,9 @@ local function Initiate_Library()
             end
 
             Library.RefreshDropdown = function(self, Options)
+                if not Library or Library.Unloaded then return end
+                local Holder = self.Items and self.Items.OptionsHolder
+                if not Holder or not Holder.Instance or not Holder.Instance.Parent then return end
                 local Items = self.Items
 
                 for _, Option in self.OptionInstances do
@@ -3551,7 +3558,7 @@ local function Initiate_Library()
                     if Dragging then
                         Cfg[Key] = true
                     else
-                        Cfg.DiValaryDragging()
+                        Cfg.DisableDragging()
                         Cfg.Callback(Cfg.Color, Cfg.Alpha)
                     end
                 end
@@ -3896,7 +3903,7 @@ local function Initiate_Library()
                     end
                 end
 
-                Cfg.DiValaryDragging = function()
+                Cfg.DisableDragging = function()
                     Cfg.DraggingSat = false
                     Cfg.DraggingHue = false
                     Cfg.DraggingAlpha = false
@@ -3966,7 +3973,7 @@ local function Initiate_Library()
 
                     Cfg.Open = false
                     Cfg.PickersOpening = false
-                    Cfg.DiValaryDragging()
+                    Cfg.DisableDragging()
 
                     if Library.OpenNestedColorpicker == Cfg then
                         Library.OpenNestedColorpicker = nil
@@ -5978,14 +5985,14 @@ local function Initiate_Library()
             end
 
             Library.ConnectGlobalChat = function()
-                return nil, "External chat diValaryd in standalone UI"
+                return nil, "External chat disabled in standalone UI"
             end
 
             Library.CreateWindow = function(self, Data)
                 Data = Data or {}
 
                 local Cfg = {
-                    Name = Data.Name or Data.Text or Data.MenuName or "Valary";
+                    Name = Data.Name or Data.Text or Data.MenuName or "Cosmos";
                     Description = Data.Description or "";
                     Icon = "";
 
@@ -6817,7 +6824,7 @@ local function Initiate_Library()
                         Flags = {Enabled = true, Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
                         CharacterName = {Enabled = true, Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
                         Safezone = {Enabled = true, Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
-                        ValaryUser = {Enabled = false, Logo = "", Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
+                        CosmosUser = {Enabled = false, Logo = "", Color = Color3.fromRGB(255, 255, 255), Transparency = 0},
 
                         Skeleton = {
                             Enabled = false,
@@ -7147,7 +7154,7 @@ local function Initiate_Library()
                     Items.Safezone = Library:Create("TextLabel",{Parent = Items.LeftTextHolder.Instance; FontFace = CurrentFont(); TextSize = 12; LayoutOrder = 1; TextColor3 = Color3.fromRGB(255, 255, 255); Text = ""; BackgroundTransparency = 1; BorderSizePixel = 0; AutomaticSize = Enum.AutomaticSize.XY})
                     Items.SafezoneStroke = Library:Create("UIStroke",{Parent = Items.Safezone.Instance; Color = Color3.fromRGB(0, 0, 0); LineJoinMode = Enum.LineJoinMode.Miter})
 
-                    Items.ValaryUser = Library:Create("ImageLabel",{Parent = Items.LeftTextHolder.Instance; LayoutOrder = 2; Image = "rbxassetid://128336153719783"; ImageColor3 = Color3.fromRGB(255, 255, 255); ScaleType = Enum.ScaleType.Fit; Size = UDim2.fromOffset(12, 12); BackgroundTransparency = 1; BorderSizePixel = 0})
+                    Items.CosmosUser = Library:Create("ImageLabel",{Parent = Items.LeftTextHolder.Instance; LayoutOrder = 2; Image = "rbxassetid://128336153719783"; ImageColor3 = Color3.fromRGB(255, 255, 255); ScaleType = Enum.ScaleType.Fit; Size = UDim2.fromOffset(12, 12); BackgroundTransparency = 1; BorderSizePixel = 0})
 
                     Items.Texts.Name = Items.TargetName
                     Items.Texts.CharacterName = Items.CharacterName
@@ -7279,11 +7286,11 @@ local function Initiate_Library()
                             tostring((Services.Players.LocalPlayer.Character and Services.Players.LocalPlayer.Character:GetAttribute("FullName")) or "Character Name"))
                         SetText(Items.Safezone, Items.SafezoneStroke, S.Safezone, "🛡️")
 
-                        Items.ValaryUser.Instance.Visible = S.ValaryUser.Enabled
-                        Items.ValaryUser.Instance.Image = S.ValaryUser.Logo
-                        Items.ValaryUser.Instance.ImageColor3 = S.ValaryUser.Color
-                        Items.ValaryUser.Instance.ImageTransparency = S.ValaryUser.Transparency
-                        Items.ValaryUser.Instance.Size = UDim2.fromOffset(FontSize, FontSize)
+                        Items.CosmosUser.Instance.Visible = S.CosmosUser.Enabled
+                        Items.CosmosUser.Instance.Image = S.CosmosUser.Logo
+                        Items.CosmosUser.Instance.ImageColor3 = S.CosmosUser.Color
+                        Items.CosmosUser.Instance.ImageTransparency = S.CosmosUser.Transparency
+                        Items.CosmosUser.Instance.Size = UDim2.fromOffset(FontSize, FontSize)
                     end
                 end
 
@@ -9836,7 +9843,7 @@ local function Initiate_Library()
                     Callback = Data.Callback or function() end,
                     Confirmation = Data.Confirmation or false,
                     NoSeperator = Data.NoSeperator,
-                    DiValaryd = Data.DiValaryd or false,
+                    Disabled = Data.Disabled or false,
                     Items = {},
 
                     Elements = self.Elements,
@@ -9919,12 +9926,12 @@ local function Initiate_Library()
                     ApplyVisual()
                 end
 
-                Cfg.SetDiValaryd = function(Bool)
-                    Cfg.DiValaryd = Bool == true
+                Cfg.SetDisabled = function(Bool)
+                    Cfg.Disabled = Bool == true
                 end
 
                 Cfg.Set = function()
-                    if Cfg.DiValaryd then
+                    if Cfg.Disabled then
                         return
                     end
 
@@ -9962,7 +9969,7 @@ local function Initiate_Library()
                 Items.Outline:OnClick(Cfg.Set)
 
                 Items.Outline:OnHover(function()
-                    if Cfg.DiValaryd then
+                    if Cfg.Disabled then
                         return
                     end
 
@@ -9977,7 +9984,7 @@ local function Initiate_Library()
                 end)
 
                 Library:Connect(Items.Outline.Instance.InputBegan, function(Input)
-                    if Cfg.DiValaryd then
+                    if Cfg.Disabled then
                         return
                     end
 
