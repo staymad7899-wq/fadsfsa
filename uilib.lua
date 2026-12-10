@@ -2817,12 +2817,23 @@ local function Initiate_Library()
                 if OldTab then
                     OldTab:SetTabButtonVisual(false)
                     OldTab:SetPageContentVisible(false)
+                    if OldTab.PageInfo then OldTab.PageInfo:SetPageContentVisible(false) end
+                    for _, Page in ipairs(OldTab.Pages or {}) do Page.Items.Button.Instance.Visible = false end
                 end
 
                 self:SetTabButtonVisual(true)
                 Window.TabInfo = self
                 Library.BindSlidingIndicator(nil, Window, "TabSelectedIndicator", "TabIndicatorConn", self.Items.Button, FirstTab)
-                self:SetPageContentVisible(true)
+                local Pages = self.Pages or {}
+                Window.Items.PageBar.Instance.Visible = #Pages > 0
+                for _, Page in ipairs(Pages) do Page.Items.Button.Instance.Visible = true end
+                if #Pages > 0 then
+                    local Page = self.PageInfo or Pages[1]
+                    self.PageInfo = nil
+                    Page:OpenPage()
+                else
+                    self:SetPageContentVisible(true)
+                end
                 Library:ApplyMenuSearch()
             end
 
@@ -6068,12 +6079,12 @@ local function Initiate_Library()
                     Items.UIPadding = Library:Create("UIPadding",{PaddingBottom = UDim.new(0, 2); PaddingLeft = UDim.new(0, -1); Parent = Items.Description.Instance})
                     Items.UIPadding = Library:Create("UIPadding",{Parent = Items.TextHolder.Instance; PaddingTop = UDim.new(0, -1)})
                     Items.UIShadow = Library:Create("UIShadow",{Parent = Items.Topbar.Instance; Transparency = 0.8600000143051147; BlurRadius = UDim.new(0, 20)})
-                    Items.TabButtonHolder = Library:Create("Frame",{AnchorPoint = Vec(0, 1); Parent = Items.Topbar.Instance; Position = Pos(0.5, 0, 1, -9); Size = Pos(0.5, -19, 0, 40); BackgroundTransparency = 1; BorderSizePixel = 0; ZIndex = 5})
+                    Items.TabButtonHolder = Library:Create("Frame",{AnchorPoint = Vec(0, 1); Parent = Items.Topbar.Instance; Position = Pos(0, 19, 1, -9); Size = Pos(1, -38, 0, 40); BackgroundTransparency = 1; BorderSizePixel = 0; ZIndex = 5})
                     Items.TabSelectedIndicator = Library:Create("Frame",{Parent = Items.TabButtonHolder.Instance; BackgroundTransparency = 1; BackgroundColor3 = Color3.fromRGB(255, 255, 255); Size = Pos(0, 0, 0, 36); BorderSizePixel = 0; ZIndex = 1; Active = false})
                     Items.UIGradient = Library:Create("UIGradient",{Rotation = 90; Parent = Items.TabSelectedIndicator.Instance; Color = ColorSeq{ColorKey(0, Preset.Accent:Lerp(Preset.Inline, 0.55)), ColorKey(1, Preset.Inline)}})
                     Items.UICorner = Library:Create("UICorner",{TopLeftRadius = UDim.new(0, 6); TopRightRadius = UDim.new(0, 6); BottomRightRadius = UDim.new(0, 6); Parent = Items.TabSelectedIndicator.Instance; BottomLeftRadius = UDim.new(0, 6)})
-                    Items.TabButtons = Library:Create("Frame",{AnchorPoint = Vec(1, 0.5); Parent = Items.TabButtonHolder.Instance; BackgroundTransparency = 1; Position = Pos(1, 0, 0.5, 0); Size = Pos(0, 0, 0, 36); AutomaticSize = Enum.AutomaticSize.X; BorderSizePixel = 0; ZIndex = 2; Active = false})
-                    Items.UIListLayout = Library:Create("UIListLayout",{Parent = Items.TabButtons.Instance; FillDirection = Enum.FillDirection.Horizontal; HorizontalAlignment = Enum.HorizontalAlignment.Right; VerticalAlignment = Enum.VerticalAlignment.Center; Padding = UDim.new(0, 4); SortOrder = Enum.SortOrder.LayoutOrder})
+                    Items.TabButtons = Library:Create("Frame",{AnchorPoint = Vec(0, 0.5); Parent = Items.TabButtonHolder.Instance; BackgroundTransparency = 1; Position = Pos(0, 0, 0.5, 0); Size = Pos(0, 0, 0, 36); AutomaticSize = Enum.AutomaticSize.X; BorderSizePixel = 0; ZIndex = 2; Active = false})
+                    Items.UIListLayout = Library:Create("UIListLayout",{Parent = Items.TabButtons.Instance; FillDirection = Enum.FillDirection.Horizontal; HorizontalAlignment = Enum.HorizontalAlignment.Left; VerticalAlignment = Enum.VerticalAlignment.Center; Padding = UDim.new(0, 4); SortOrder = Enum.SortOrder.LayoutOrder})
                     Items.MenuLayout = Library:Create("UIListLayout",{Parent = Items.MenuContent.Instance; SortOrder = Enum.SortOrder.LayoutOrder; HorizontalFlex = Enum.UIFlexAlignment.Fill})
 
                     Items.Inner = Library:Create("Frame",{Parent = Items.MenuContent.Instance; LayoutOrder = 2; BackgroundTransparency = 1; Size = Pos(0, 100, 0, 100); BorderSizePixel = 0})
@@ -6084,6 +6095,13 @@ local function Initiate_Library()
                     Items.PageHolder = Library:Create("Frame",{Parent = Items.Inner.Instance; LayoutOrder = 1; BackgroundTransparency = 1; Size = Pos(1, 0, 1, 0); BorderSizePixel = 0})
                     Items.UIFlexItem = Library:Create("UIFlexItem",{Parent = Items.PageHolder.Instance; FlexMode = Enum.UIFlexMode.Fill})
                     Items.PageHolderLayout = Library:Create("UIListLayout",{FillDirection = Enum.FillDirection.Horizontal; HorizontalFlex = Enum.UIFlexAlignment.Fill; Parent = Items.PageHolder.Instance; Padding = UDim.new(0, 19); SortOrder = Enum.SortOrder.LayoutOrder; VerticalFlex = Enum.UIFlexAlignment.Fill})
+
+                    Items.PageBar = Library:Create("Frame", {Parent = Items.MenuContent.Instance; LayoutOrder = 3; Size = Pos(1, 0, 0, 48); BackgroundColor3 = Preset.HighContrast; BorderSizePixel = 0; Visible = false})
+                    Items.PageButtonHolder = Library:Create("Frame", {Parent = Items.PageBar.Instance; Position = Pos(0, 19, 0, 6); Size = Pos(1, -38, 0, 36); BackgroundTransparency = 1})
+                    Items.PageSelectedIndicator = Library:Create("Frame", {Parent = Items.PageButtonHolder.Instance; BackgroundTransparency = 1; BackgroundColor3 = Preset.Accent; BorderSizePixel = 0; Size = Pos(0, 0, 0, 36); ZIndex = 1})
+                    Library:Create("UICorner", {Parent = Items.PageSelectedIndicator.Instance; CornerRadius = UDim.new(0, 6)})
+                    Items.PageButtons = Library:Create("Frame", {Parent = Items.PageButtonHolder.Instance; Size = Pos(1, 0, 1, 0); BackgroundTransparency = 1; ZIndex = 2})
+                    Library:Create("UIListLayout", {Parent = Items.PageButtons.Instance; FillDirection = Enum.FillDirection.Horizontal; HorizontalAlignment = Enum.HorizontalAlignment.Left; VerticalAlignment = Enum.VerticalAlignment.Center; SortOrder = Enum.SortOrder.LayoutOrder; Padding = UDim.new(0, 4)})
 
                     if Cfg.Mobile then
                         local MobileSize = 52
@@ -6098,7 +6116,7 @@ local function Initiate_Library()
                         Items.MobileShadow = Library:Create("UIShadow",{Parent = Items.MobileOutline.Instance; Transparency = 0.9100000262260437; BlurRadius = UDim.new(0, 20)})
                         Items.MobileCorner = Library:Create("UICorner",{Parent = Items.MobileOutline.Instance})
                         Items.MobileInner = Library:Create("Frame",{Parent = Items.MobileOutline.Instance; BackgroundTransparency = 1; Size = Pos(1, 0, 1, 0); BorderSizePixel = 0})
-                        Items.MobileImage = Library:Create("TextLabel",{Parent = Items.MobileInner.Instance; Size = Pos(1, 0, 1, 0); BackgroundTransparency = 1; Text = "V"; TextColor3 = Preset.Accent; TextSize = 24; Font = Enum.Font.GothamBold; ZIndex = 51})
+                        Items.MobileImage = Library:Create("TextLabel",{Parent = Items.MobileInner.Instance; Size = Pos(1, 0, 1, 0); BackgroundTransparency = 1; Text = "C"; TextColor3 = Preset.Accent; TextSize = 24; Font = Enum.Font.GothamBold; ZIndex = 51})
 
                         Items.MobileOutline:Draggify("Mobile Toggle Position", true)
 
@@ -6519,6 +6537,44 @@ local function Initiate_Library()
 
                 return Tab
             end
+
+            Library.AddPage = function(self, Data)
+                Data = Data or {}
+                local Tab = rawget(self, "ParentTab") or self
+                local Window = Tab.Window
+                assert(Window and Tab.Pages, "AddPage must be called on a tab")
+                local Page = setmetatable({Text = Data.Title or Data.Text or Data.Name or "Subtab", Columns = Data.Columns or Tab.Columns, Items = {}, ParentTab = Tab, Window = Window, Group = Window, Active = false, Sections = {}, Sliders = {}, Members = {}, ColumnFillTotals = {}, FillColumns = {}}, Library)
+                CreateTabButton(Page.Items, Window.Items.PageButtons.Instance, Page.Text, Data.Icon or nil, #Tab.Pages + 1)
+                if #Tab.Pages == 0 and #Tab.Sections > 0 then
+                    Page.Columns = Tab.Columns
+                    Page.Members = Tab.Members
+                    Page.Sections = Tab.Sections
+                    Page.Sliders = Tab.Sliders
+                    Page.ColumnFillTotals = Tab.ColumnFillTotals
+                    Page.FillColumns = Tab.FillColumns
+                    Page.Items.Page = Tab.Items.Page
+                    Page.Items.HolderLayouts = Tab.Items.HolderLayouts
+                    for Index = 1, Page.Columns do Page.Items[tostring(Index)] = Tab.Items[tostring(Index)] end
+                else
+                    CreateColumns(Page, Window, Page.Columns)
+                end
+                table.insert(Tab.Pages, Page)
+                table.insert(Window.Tabs, Page)
+                Page.Items.Button.Instance.Visible = Window.TabInfo == Tab
+                Page.Items.Button:OnClick(function() Page:OpenPage() end)
+                if not Tab.PageInfo then
+                    if Window.TabInfo == Tab then
+                        Tab:SetPageContentVisible(false)
+                        Window.Items.PageBar.Instance.Visible = true
+                        Page:OpenPage()
+                    else
+                        Tab.PageInfo = Page
+                    end
+                end
+                return Page
+            end
+            Library.AddSubTab = Library.AddPage
+            Library.AddSubtab = Library.AddPage
 
             Library.AddSection = function(self, Data)
                 Data = Data or {}
